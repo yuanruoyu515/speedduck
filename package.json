@@ -1,12 +1,14 @@
 {
   "name": "speedduck",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
-  "description": "Safari playback speed controller",
+  "description": "Playback speed controller for Safari and Chrome",
   "scripts": {
     "test": "node tests/background.test.cjs",
     "test:browser": "node tests/browser.test.cjs",
+    "test:chrome": "python3 scripts/build-chrome.py && node tests/chrome-extension.test.cjs",
     "build:safari": "bash scripts/build.sh",
+    "build:chrome": "python3 scripts/build-chrome.py",
     "check": "python3 scripts/check-project.py"
   },
   "license": "MIT",

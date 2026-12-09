@@ -6,12 +6,13 @@
 
 **让网页里的播放速度，听你的。**
 
-一个带小鸭子的 Safari 倍速控制扩展。调速度、锁倍速，也记住你的习惯。
+一个带小鸭子的倍速控制扩展，Safari 和 Chrome 都能装。调速度、锁倍速，也记住你的习惯。
 
 [![Release](https://img.shields.io/github/v/release/yuanruoyu515/speedduck?style=flat-square&color=087bff)](https://github.com/yuanruoyu515/speedduck/releases/latest)
 [![Checks](https://github.com/yuanruoyu515/speedduck/actions/workflows/checks.yml/badge.svg?branch=main&event=push)](https://github.com/yuanruoyu515/speedduck/actions/workflows/checks.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-252628?style=flat-square&logo=apple&logoColor=white)
 ![Safari 18.4+](https://img.shields.io/badge/Safari-18.4%2B-087bff?style=flat-square&logo=safari&logoColor=white)
+![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-087bff?style=flat-square&logo=googlechrome&logoColor=white)
 [![MIT](https://img.shields.io/badge/Code-MIT-f3bd43?style=flat-square)](LICENSE)
 
 [下载最新版本](https://github.com/yuanruoyu515/speedduck/releases/latest) · [安装与构建](docs/BUILDING.md) · [反馈问题](https://github.com/yuanruoyu515/speedduck/issues) · [English](README.en.md)
@@ -40,7 +41,11 @@
 
 ## 安装
 
-1. 在 [Releases](https://github.com/yuanruoyu515/speedduck/releases/latest) 下载 `speedduck-Safari-1.0.1.zip`，解压后把 `speedduck.app` 放入「应用程序」。
+同一份扩展代码，两条发布线：Safari 用 macOS App 包装，Chrome 直接加载扩展文件夹。
+
+### Safari
+
+1. 在 [Releases](https://github.com/yuanruoyu515/speedduck/releases/latest) 下载 `speedduck-Safari-<版本>.zip`，解压后把 `speedduck.app` 放入「应用程序」。
 2. 打开 App，点击「打开 Safari 扩展设置」，启用 **speedduck**。
 3. 允许访问需要调速的网站，然后刷新已经打开的网页。
 4. 点击 Safari 工具栏的小鸭子，选择倍速。
@@ -48,6 +53,17 @@
 **当前下载包使用 Apple Development 证书签名，尚未经过 Developer ID 公证，也未上架 App Store。** 它不是适用于所有 Mac 的正式分发包；其他电脑可能受到系统安装限制。需要自行构建时，请按 [构建指南](docs/BUILDING.md) 使用自己的签名。仓库不包含私钥或签名证书。
 
 在起始页、设置页等系统页面中，控件会禁用。跨域嵌入播放器需要对应网站的访问权限。
+
+### Chrome
+
+1. 在 [Releases](https://github.com/yuanruoyu515/speedduck/releases/latest) 下载 `speedduck-chrome-<版本>.zip`，解压成一个文件夹，放在不会被删掉的位置。
+2. 在 Chrome 地址栏打开 `chrome://extensions`，打开右上角的「开发者模式」。
+3. 点「加载已解压的扩展程序」，选中刚才解压出的文件夹（里面直接就是 `manifest.json`）。
+4. 刷新已经打开的视频网页，点工具栏拼图图标里的小鸭子，可以把它固定到工具栏。
+
+需要 Chrome 111 或更新版本。speedduck 还没上架 Chrome 网上应用店，所以要用开发者模式加载；文件夹删除或移动后扩展会失效。`chrome://` 页面和应用店页面不能调速。Edge、Arc 等 Chromium 浏览器理论上可以同样加载，但没测过。
+
+也可以自己从源码生成：`python3 scripts/build-chrome.py`，产物在 `build/chrome/speedduck/`。
 
 ## 快捷键
 
@@ -57,7 +73,7 @@
 | 降低 0.25× | `⌥ Option` + `⇧ Shift` + `↓` |
 | 恢复 1× | `⌥ Option` + `⇧ Shift` + `R` |
 
-在输入框中编辑文字时不会触发这些快捷键。
+在输入框中编辑文字时不会触发这些快捷键。Safari 和 Chrome 里一样。Chrome 还可以在 `chrome://extensions/shortcuts` 给 speedduck 另设快捷键，网页没有焦点时也能用。
 
 ## 倍速如何记住
 
@@ -67,9 +83,9 @@
 
 ## 兼容性与验证
 
-支持 **macOS 14+ / Safari 18.4+**，本机在 Safari 27.0.1 验证过实际弹窗。系统 WebKit 与 Chromium 的媒体测试覆盖了视频、音频、动态插入、重复恢复原速、封闭 Shadow DOM、速度边界和解除锁速；后台测试覆盖了导航、标签页 / 网站记忆和会话恢复。
+Safari 版支持 **macOS 14+ / Safari 18.4+**，本机在 Safari 27.0.1 验证过实际弹窗。Chrome 版支持 **Chrome 111+**，构建出的扩展文件夹在 Chrome for Testing 159 中加载后跑过端到端测试：网页和内嵌 iframe 调速、锁速、快捷键、工具栏数字、导航重置、网站记忆，以及真实工具栏弹窗的按钮。系统 WebKit 与 Chromium 的媒体测试覆盖了视频、音频、动态插入、重复恢复原速、封闭 Shadow DOM、速度边界和解除锁速；后台测试覆盖了导航、标签页 / 网站记忆和会话恢复。
 
-控制对象是网页中的 HTML 视频和音频。直播、DRM、特殊渲染播放器、浏览器限制、扩展加载前已有的封闭 Shadow DOM，以及未授权的嵌入网站可能限制调速。高倍速下的静音和音质由浏览器决定，无法承诺所有网站都能强制成功。Chrome 未作为完整扩展独立验收。
+控制对象是网页中的 HTML 视频和音频。直播、DRM、特殊渲染播放器、浏览器限制、扩展加载前已有的封闭 Shadow DOM，以及未授权的嵌入网站可能限制调速。高倍速下的静音和音质由浏览器决定，无法承诺所有网站都能强制成功。两个版本都还没在 YouTube、B 站等商业网站上逐个验收。
 
 <details>
 <summary><strong>查看 Safari 实际弹窗截图</strong></summary>
@@ -92,16 +108,18 @@ git clone https://github.com/yuanruoyu515/speedduck.git
 cd speedduck
 python3 scripts/check-project.py
 npm test
-bash scripts/build.sh
+python3 scripts/build-chrome.py   # Chrome：生成扩展文件夹和 zip
+bash scripts/build.sh             # Safari：生成 macOS App
 ```
 
-最后一步需要 macOS 和完整 Xcode；默认生成未签名的构建。签名、WebKit 测试及完整开发流程见 [BUILDING.md](docs/BUILDING.md)。
+Chrome 构建只要 Python 3。Safari 构建需要 macOS 和完整 Xcode，默认不签名。签名、WebKit 测试及完整开发流程见 [BUILDING.md](docs/BUILDING.md)。
 
 ```text
-extension/       倍速控制、后台状态和弹窗
+extension/       两个版本共用的倍速控制、后台状态和弹窗
+chrome/          Chrome 版 manifest 的补充字段
 Safari/          可直接打开的 Xcode 工程与 macOS 容器
 scripts/         样式生成、资源校验和构建脚本
-tests/           后台、浏览器、WebKit 与扩展来源测试
+tests/           后台、浏览器、WebKit、扩展来源与 Chrome 实装测试
 docs/            安装构建、截图和隐私说明
 .github/         自动检查与问题模板
 ```

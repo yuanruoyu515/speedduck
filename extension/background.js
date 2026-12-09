@@ -5,6 +5,8 @@ const session = api.storage.session;
 const tabKey = id => `tab:${id}`;
 const siteKey = host => `site:${host}`;
 const clampRate = value => Math.min(16, Math.max(0.25, Math.round(Number(value) * 100) / 100));
+// Chrome shows about four badge characters; drop the × or a decimal before truncating.
+function badge(rate) { if (rate === 1) return ''; const s = String(rate); return s.length <= 3 ? `${s}×` : s.length === 4 ? s : String(Math.round(rate * 10) / 10).slice(0, 4); }
 function hostname(url) { try { return new URL(url).hostname; } catch { return ''; } }
 let queue = Promise.resolve(); // Ordering only; never used as durable state.
 function ordered(fn) { const previous = queue; const next = (async () => { try { await previous; } catch {} return fn(); })(); queue = next; return next; }
@@ -33,7 +35,7 @@ async function publish(id) {
   const current = await config(id);
   try { await api.tabs.sendMessage(id, { type: 'sm:config', config: current }); } catch { /* No granted page yet. */ }
   try {
-    await api.action.setBadgeText({ tabId: id, text: current.rate === 1 ? '' : `${current.rate}×` });
+    await api.action.setBadgeText({ tabId: id, text: badge(current.rate) });
     await api.action.setBadgeBackgroundColor({ tabId: id, color: '#087bff' });
   } catch { /* Safari may not expose badge appearance APIs. */ }
   return current;

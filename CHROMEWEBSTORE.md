@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — speedduck
 
-> Last Updated: 2026-10-22. Public GitHub source; personal Safari build; no store submission.
+> Last Updated: 2026-12-09. Public GitHub source; Chrome unpacked build and personal Safari build; no store submission.
 
 ## Store Listing
 
@@ -27,6 +27,7 @@
 | Asset | Dimensions | Status | Filename |
 |---|---|---|---|
 | Store icon | 128×128 | Ready | extension/icons/icon-128.png |
+| Upload package | — | Ready to build | build/speedduck-chrome-<version>.zip via scripts/build-chrome.py |
 | Local popup preview | 760×1200 | Review only; not store dimensions | docs/assets/popup-preview.png |
 | Store screenshot | 1280×800 | Not prepared | — |
 | Promo tiles | 440×280 / 1400×560 | Not prepared | — |
@@ -62,7 +63,7 @@
 
 ## Distribution
 
-**Visibility:** Public GitHub project with personal Safari build.
+**Visibility:** Public GitHub project. Chrome distributed as an unpacked folder / zip for Developer mode; Safari as a personal build.
 **Regions:** Not submitted.
 
 ## Developer Info
@@ -73,12 +74,13 @@
 
 | Version | Date | Changes | Status |
 |---|---|---|---|
+| 1.1.0 | 2026-12-09 | Chrome line: packaged unpacked folder and zip, minimum Chrome 111, compact toolbar badge, real-Chromium extension test. | Public source + unpacked Chrome build |
 | 1.0.1 | 2026-10-22 | Bundle popup CSS with generated CSP hash; verify actual Safari popup rendering. | Public source + personal build |
 | 1.0.0 | 2026-10-22 | Speed control, lock, tab/site memory, duck mascot, Safari app. | Local build |
 
 ## Review Notes
 
-No submission or review. Source uses Manifest V3; Chrome installation was not separately validated. Safari converter emits outdated warnings about world and match_about_blank. No remote code or runtime dependencies.
+No submission or review. Source uses Manifest V3. The packaged Chrome folder passes an end-to-end test in Chrome for Testing 159 (see VERIFICATION.md). Store screenshots (1280×800) are still missing. Safari converter emits outdated warnings about world and match_about_blank. No remote code or runtime dependencies.
 
 ### Known Issues / Limitations
 

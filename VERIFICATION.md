@@ -1,3 +1,11 @@
+# Verification — 2026-12-09 (1.1.0, Chrome line)
+
+- `python3 scripts/build-chrome.py` produced `build/chrome/speedduck/` and `speedduck-chrome-1.1.0.zip`; `scripts/check-project.py` and `npm test` passed.
+- Real extension load: the built folder was loaded with `--load-extension` into Chrome for Testing 159.0.8154.59 (headless, macOS arm64). `tests/chrome-extension.test.cjs` passed: content script reached the service worker; a top-level video and a same-origin iframe video were both counted and set to 2×; force lock held against a page reset; Option+Shift+Up raised both to 2.25×; toolbar badge read `2×` then `2.25`; navigation without tab memory returned to 1×; site memory survived reload; the real toolbar popup (opened with `chrome.action.openPopup`) showed the stored 1.50×, hostname and switch state, rendered its bundled CSS under the manifest CSP (four preset columns), and its preset, plus and reset buttons changed the page's media rate.
+- Branded Google Chrome 158 was not used for automated loading because it ignores `--load-extension`; installing the unpacked folder by hand in branded Chrome was not automated.
+- Safari line regression on this machine: Chromium media and popup test and system WebKit media test passed. This machine has no full Xcode, so the Safari app build for 1.1.0 was not run locally; CI covers it.
+- No commercial video site was checked for either line.
+
 # Verification — 2026-10-22
 
 - Release Xcode build: passed on local arm64 Mac with macOS 14 deployment target.

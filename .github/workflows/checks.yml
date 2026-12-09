@@ -24,6 +24,21 @@ jobs:
         run: |
           python3 scripts/build-ui.py
           git diff --exit-code -- extension/popup.html extension/manifest.json
+  chrome:
+    name: Chrome package and extension test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Install Playwright Chromium (test only, not shipped)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.0
+          npx playwright install --with-deps chromium
+      - run: npm run test:chrome
   safari:
     name: Safari unsigned build
     runs-on: macos-15
