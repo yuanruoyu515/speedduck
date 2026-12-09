@@ -61,12 +61,16 @@ const pages = {
   const chrome = spawn(executable, [
     ...(process.env.HEADED ? [] : ['--headless=new']), '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--window-size=1000,700',
-    `--disable-extensions-except=${extension}`, `--load-extension=${extension}`, 'about:blank'], { stdio: 'ignore' });
+    // Ubuntu runners block Chromium's user-namespace sandbox; Playwright passes the same flag.
+    ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+    `--disable-extensions-except=${extension}`, `--load-extension=${extension}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let stderr = '';
+  chrome.stderr.on('data', d => { stderr = (stderr + d).slice(-4000); });
   let port;
-  for (let i = 0; i < 100 && !port; i++) {
+  for (let i = 0; i < 300 && !port; i++) {
     try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { await sleep(100); }
   }
-  assert.ok(port, 'Chrome started with DevTools port');
+  assert.ok(port, `Chrome started with DevTools port\n${stderr}`);
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   const context = browser.contexts()[0];
   try {
